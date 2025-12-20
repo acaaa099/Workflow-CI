@@ -1,0 +1,37 @@
+Workflow CI – Tasya Apriliani
+================================
+
+Repository ini digunakan untuk memenuhi Kriteria 3 (Workflow CI) pada tugas akhir SMSML.
+
+Struktur repo yang direncanakan:
+
+Workflow-CI_Tasya-Apriliani/
+├── .workflow/
+│   └── workflow_deskripsi_Tasya-Apriliani.txt   (berkas ini)
+├── MLProject/
+│   ├── modelling.py
+│   ├── conda.yaml
+│   ├── MLProject
+│   └── namadataset_preprocessing/
+└── .github/
+    └── workflows/
+        └── retrain.yml
+
+Penjelasan singkat:
+
+1. Folder MLProject
+   - Berisi definisi MLflow Project untuk retraining model.
+   - File utama:
+     - modelling.py  : script training model RandomForest untuk wine quality.
+     - conda.yaml    : definisi environment (Python + scikit-learn + mlflow, dll).
+     - MLProject     : konfigurasi MLflow Project (entry_points, conda_env, dll).
+     - namadataset_preprocessing/ : dataset hasil preprocessing (X_train, X_test, y_train, y_test).
+
+2. Folder .github/workflows
+   - Berisi file GitHub Actions (retrain.yml) yang akan:
+     - Menjalankan MLflow Project (`mlflow run MLProject`) saat trigger dipantik (misal: push ke branch main).
+     - Dengan demikian, model akan dilatih ulang (re-training) secara otomatis oleh workflow CI.
+
+3. Folder .workflow
+   - Folder ini tidak digunakan GitHub Actions secara langsung.
+   - Berisi dokumentasi internal yang menjelaskan desain workflow CI untuk penilaian.
