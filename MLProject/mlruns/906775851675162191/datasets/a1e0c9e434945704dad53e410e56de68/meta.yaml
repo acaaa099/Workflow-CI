@@ -1,0 +1,9 @@
+digest: d3b40c02
+name: dataset
+profile: '{"features_shape": [320, 11], "features_size": 3520, "features_nbytes":
+  28160}'
+schema: '{"mlflow_tensorspec": {"features": "[{\"type\": \"tensor\", \"tensor-spec\":
+  {\"dtype\": \"float64\", \"shape\": [-1, 11]}}]", "targets": null}}'
+source: '{"tags": {"mlflow.user": "Pongo", "mlflow.source.name": "c:\\Users\\Pongo\\SMSML_TasyaApriliani\\Workflow-CI_Tasya-Apriliani\\MLProject\\modelling",
+  "mlflow.source.type": "LOCAL", "mlflow.source.git.commit": "5462bd36f4fa1a2662c1e46ab8af2b6c28241c76"}}'
+source_type: code

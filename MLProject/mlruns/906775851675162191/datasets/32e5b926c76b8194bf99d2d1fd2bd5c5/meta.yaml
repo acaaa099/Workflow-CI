@@ -1,0 +1,10 @@
+digest: a2ea5879
+name: dataset
+profile: '{"features_shape": [1279, 11], "features_size": 14069, "features_nbytes":
+  112552, "targets_shape": [1279], "targets_size": 1279, "targets_nbytes": 10232}'
+schema: '{"mlflow_tensorspec": {"features": "[{\"type\": \"tensor\", \"tensor-spec\":
+  {\"dtype\": \"float64\", \"shape\": [-1, 11]}}]", "targets": "[{\"type\": \"tensor\",
+  \"tensor-spec\": {\"dtype\": \"int64\", \"shape\": [-1]}}]"}}'
+source: '{"tags": {"mlflow.user": "Pongo", "mlflow.source.name": "c:\\Users\\Pongo\\SMSML_TasyaApriliani\\Workflow-CI_Tasya-Apriliani\\MLProject\\modelling",
+  "mlflow.source.type": "LOCAL", "mlflow.source.git.commit": "5462bd36f4fa1a2662c1e46ab8af2b6c28241c76"}}'
+source_type: code

@@ -1,0 +1,14 @@
+artifact_uri: file:C:\Users\Pongo\SMSML_TasyaApriliani\Workflow-CI_Tasya-Apriliani\MLProject\mlruns/906775851675162191/e47d4ea790274abaaea25a6cd43c3f7f/artifacts
+end_time: 1766253536518
+entry_point_name: ''
+experiment_id: '906775851675162191'
+lifecycle_stage: active
+run_id: e47d4ea790274abaaea25a6cd43c3f7f
+run_name: rf_wine_basic
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1766253523418
+status: 3
+tags: []
+user_id: Pongo
