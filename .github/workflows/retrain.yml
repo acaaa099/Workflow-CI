@@ -2,8 +2,7 @@ name: Add MLflow Project and CI workflow
 
 on:
   push:
-    branches:
-      - main
+    branches: [ main ]
 
 jobs:
   retrain:
@@ -20,16 +19,34 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install -r MLProject/conda.yaml || pip install mlflow scikit-learn pandas numpy matplotlib
+          pip install --upgrade pip
+          pip install mlflow scikit-learn pandas numpy matplotlib
 
-      - name: Run MLflow Project
-        run: |
-          cd MLProject
-          mlflow run . --env-manager=local
+      # 1) Jalankan MLflow Project untuk retrain model
+      - name: Run MLflow Project (training)
+        working-directory: MLProject
+        run: mlflow run . --env-manager=local
 
-      # --- Tambahkan dari sini ---
+      # 2) Upload artefak MLflow (Skilled)
       - name: Upload MLflow artifacts
         uses: actions/upload-artifact@v4
         with:
           name: mlflow-artifacts
-          path: MLProject/mlruns/
+          path: |
+            MLProject/mlruns
+
+      # 3) Build Docker image dengan MLflow (Advanced)
+      #    Pakai model di folder lokal ci_model/
+      - name: Build Docker image with MLflow
+        working-directory: MLProject
+        run: |
+          mlflow models build-docker \
+            -m "ci_model" \
+            -n tasyaapriliani/wine-quality-mlflow:latest \
+            --env-manager=local
+
+      # 4) Login ke Docker Hub & push image
+      - name: Push image to Docker Hub
+        run: |
+          echo "${{ secrets.TASYAAPRILIANI }}" | docker login -u "tasyaapriliani" --password-stdin
+          docker push tasyaapriliani/wine-quality-mlflow:latest
