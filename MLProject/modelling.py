@@ -30,7 +30,8 @@ def train_model(X_train, X_test, y_train, y_test):
     # Aktifkan autolog
     mlflow.sklearn.autolog()
 
-    with mlflow.start_run(run_name="rf_wine_basic"):
+    with mlflow.start_run(run_name="rf_wine_basic", nested=True):
+
         model = RandomForestClassifier(
             n_estimators=100,
             max_depth=None,
