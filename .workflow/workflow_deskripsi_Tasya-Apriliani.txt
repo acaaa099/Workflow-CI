@@ -1,37 +1,233 @@
 Workflow CI – Tasya Apriliani
-================================
 
-Repository ini digunakan untuk memenuhi Kriteria 3 (Workflow CI) pada tugas akhir SMSML.
+Repository ini digunakan untuk memenuhi Kriteria 3 (Workflow CI) pada tugas akhir SMSML: membuat workflow CI berbasis MLflow Project yang dapat melakukan re-training model secara otomatis, menyimpan artefak, dan membangun Docker image ke Docker Hub.
 
-Struktur repo yang direncanakan:
+1. Link penting
+
+Repository eksperimen model (Kriteria 1 & 2):
+https://github.com/acaaa099/Eksperimen_SML_Tasya-Apriliani
+
+Repository Workflow CI (repo ini):
+https://github.com/acaaa099/Workflow-CI_Tasya-Apriliani
+
+Halaman GitHub Actions (Workflow CI):
+https://github.com/acaaa099/Workflow-CI_Tasya-Apriliani/actions
+
+Docker Hub repository untuk Docker image model:
+https://hub.docker.com/repository/docker/tasyaapriliani/wine-quality-mlflow
+
+2. Struktur repository
+
+Struktur aktual repo:
 
 Workflow-CI_Tasya-Apriliani/
 ├── .workflow/
-│   └── workflow_deskripsi_Tasya-Apriliani.txt   (berkas ini)
+│   └── workflow_deskripsi_Tasya-Apriliani.txt   <-- berkas dokumentasi ini
 ├── MLProject/
-│   ├── modelling.py
-│   ├── conda.yaml
-│   ├── MLProject
-│   └── namadataset_preprocessing/
+│   ├── MLProject                               <-- definisi MLflow Project
+│   ├── conda.yaml                              <-- environment (Python + deps)
+│   ├── modelling.py                            <-- script training model
+│   ├── namadataset_preprocessing/              <-- data hasil preprocessing
+│   │   ├── X_train_processed.npy
+│   │   ├── X_test_processed.npy
+│   │   ├── y_train.csv
+│   │   └── y_test.csv
+│   ├── mlruns/                                 <-- tracking MLflow (experiment 0)
+│   └── Tautan_DockerHub.txt                    <-- link & catatan Docker Hub
 └── .github/
     └── workflows/
-        └── retrain.yml
+        └── retrain.yml                         <-- definisi GitHub Actions
 
-Penjelasan singkat:
+3. Penjelasan per folder & file
+3.1 Folder MLProject
 
-1. Folder MLProject
-   - Berisi definisi MLflow Project untuk retraining model.
-   - File utama:
-     - modelling.py  : script training model RandomForest untuk wine quality.
-     - conda.yaml    : definisi environment (Python + scikit-learn + mlflow, dll).
-     - MLProject     : konfigurasi MLflow Project (entry_points, conda_env, dll).
-     - namadataset_preprocessing/ : dataset hasil preprocessing (X_train, X_test, y_train, y_test).
+Folder ini berisi MLflow Project yang akan dijalankan baik secara lokal maupun oleh GitHub Actions.
 
-2. Folder .github/workflows
-   - Berisi file GitHub Actions (retrain.yml) yang akan:
-     - Menjalankan MLflow Project (`mlflow run MLProject`) saat trigger dipantik (misal: push ke branch main).
-     - Dengan demikian, model akan dilatih ulang (re-training) secara otomatis oleh workflow CI.
+modelling.py
 
-3. Folder .workflow
-   - Folder ini tidak digunakan GitHub Actions secara langsung.
-   - Berisi dokumentasi internal yang menjelaskan desain workflow CI untuk penilaian.
+Script utama untuk melatih model RandomForestClassifier pada dataset wine quality.
+
+Langkah utama:
+
+Memuat data hasil preprocessing dari folder namadataset_preprocessing/:
+
+X_train_processed.npy, X_test_processed.npy
+
+y_train.csv, y_test.csv (menggunakan kolom target)
+
+Mengatur tracking ke folder lokal:
+
+mlflow.set_tracking_uri("file:" + str(base_dir / "mlruns"))
+
+Mengaktifkan mlflow.sklearn.autolog() untuk log parameter & metrik otomatis.
+
+Melakukan training dan evaluasi:
+
+Melog metrik tambahan: accuracy_manual, f1_manual.
+
+Melog model ke MLflow:
+
+mlflow.sklearn.log_model(model, artifact_path="model")
+
+Output: model tersimpan di
+MLProject/mlruns/0/<run_id>/artifacts/model
+
+Artefak inilah yang dipakai untuk build Docker image di workflow CI.
+
+conda.yaml
+Mendefinisikan environment MLflow Project, berisi antara lain:
+
+python
+
+mlflow
+
+scikit-learn
+
+pandas, numpy, matplotlib
+
+(opsional) dagshub
+
+File MLProject
+Konfigurasi MLflow Project, contoh isi:
+
+name: wine-quality-ci
+
+conda_env: conda.yaml
+
+entry_points:
+  main:
+    command: "python modelling.py"
+
+
+Artinya ketika perintah mlflow run MLProject dijalankan, MLflow akan:
+
+Membuat conda env sesuai conda.yaml
+
+Menjalankan python modelling.py
+
+Folder namadataset_preprocessing/
+Berisi data yang sudah dipreprocessing dari eksperimen sebelumnya (repo Eksperimen_SML_*):
+
+X_train_processed.npy
+
+X_test_processed.npy
+
+y_train.csv
+
+y_test.csv
+
+Folder mlruns/
+Folder ini dibuat dan digunakan oleh MLflow Filesystem Tracking sebagai penyimpan:
+
+informasi experiment (ID 0 / Default),
+
+run-run training,
+
+artefak model di mlruns/0/<run_id>/artifacts/model.
+
+Folder ini juga di-upload oleh workflow CI sebagai artefak GitHub.
+
+Tautan_DockerHub.txt
+Berisi link dan catatan singkat tentang Docker image yang di-build oleh workflow CI, misalnya:
+
+Docker Hub repository:
+https://hub.docker.com/repository/docker/tasyaapriliani/wine-quality-mlflow
+
+Tag utama: latest
+
+Contoh perintah:
+docker pull tasyaapriliani/wine-quality-mlflow:latest
+docker run -p 5000:5000 tasyaapriliani/wine-quality-mlflow:latest
+
+3.2 Folder .github/workflows – file retrain.yml
+
+File ini mendefinisikan GitHub Actions workflow untuk Workflow CI.
+
+Trigger:
+
+on:
+  push:
+    branches: [ main ]
+
+
+Setiap ada push ke branch main, job retrain akan dijalankan di runner ubuntu-latest.
+
+Langkah utama (ringkas):
+
+Checkout repository
+
+- name: Checkout repository
+  uses: actions/checkout@v4
+
+
+Set up Python
+
+- name: Set up Python
+  uses: actions/setup-python@v5
+  with:
+    python-version: "3.10"
+
+
+Install dependencies
+
+- name: Install dependencies
+  run: |
+    pip install --upgrade pip
+    pip install mlflow scikit-learn pandas numpy matplotlib
+
+
+Run MLflow Project (training / retrain)
+Menjalankan MLflow Project di folder MLProject/:
+
+- name: Run MLflow Project (training)
+  working-directory: MLProject
+  run: |
+    mlflow run . --env-manager=local
+
+
+Efeknya:
+
+modelling.py dijalankan,
+
+model baru dilatih,
+
+artefak tersimpan di MLProject/mlruns/0/<run_id>/artifacts/model.
+
+Upload artefak MLflow (Skilled – 3 pts)
+Menyimpan folder mlruns sebagai artefak di GitHub:
+
+- name: Upload MLflow artifacts
+  uses: actions/upload-artifact@v4
+  with:
+    name: mlflow-runs
+    path: |
+      MLProject/mlruns
+
+
+Build Docker image dengan MLflow (Advanced – 4 pts)
+Mengambil run ID terbaru dari experiment 0 dan membangun Docker image dari model MLflow:
+
+- name: Build Docker image with MLflow
+  working-directory: MLProject
+  run: |
+    LAST_RUN=$(ls -td mlruns/0/*/ | head -1)
+    echo "Using run dir: $LAST_RUN"
+
+    mlflow models build-docker \
+      -m "${LAST_RUN%/}/artifacts/model" \
+      -n tasyaapriliani/wine-quality-mlflow \
+      --env-manager=local
+
+
+Login dan push image ke Docker Hub
+
+- name: Push image to Docker Hub
+  run: |
+    echo "${{ secrets.TASYAAPRILIANI }}" | docker login -u "tasyaapriliani" --password-stdin
+    docker push tasyaapriliani/wine-quality-mlflow:latest
+
+
+secrets.TASYAAPRILIANI adalah Docker Hub access token yang disimpan sebagai Repository Secret di GitHub.
+
+Image berhasil dipush dan bisa dilihat di:
+https://hub.docker.com/repository/docker/tasyaapriliani/wine-quality-mlflow
