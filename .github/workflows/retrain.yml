@@ -1,0 +1,32 @@
+name: Retrain model with MLflow Project
+
+on:
+  # Bisa dijalankan manual dari tab Actions
+  workflow_dispatch:
+  # Atau otomatis kalau ada perubahan di folder MLProject
+  push:
+    paths:
+      - 'MLProject/**'
+      - '.github/workflows/retrain.yml'
+
+jobs:
+  retrain:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install MLflow and dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install mlflow scikit-learn numpy pandas matplotlib
+
+      - name: Run MLflow Project
+        run: |
+          mlflow run MLProject

@@ -1,0 +1,10 @@
+artifact_location: file:C:\Users\Pongo\SMSML_TasyaApriliani\Workflow-CI_Tasya-Apriliani\MLProject\mlruns/906775851675162191/models/m-0fe5ccedeb7442af8805fa00d9bfc804/artifacts
+creation_timestamp: 1766254228124
+experiment_id: '906775851675162191'
+last_updated_timestamp: 1766254235380
+model_id: m-0fe5ccedeb7442af8805fa00d9bfc804
+model_type: null
+name: model
+source_run_id: 7e18845beca843a5b8545c8232928a16
+status: 2
+status_message: null
