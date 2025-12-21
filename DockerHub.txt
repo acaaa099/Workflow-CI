@@ -1,0 +1,9 @@
+Docker Hub repository untuk model CI:
+
+https://hub.docker.com/repository/docker/tasyaapriliani/wine-quality-mlflow
+
+Tag utama yang digunakan: latest
+
+Contoh perintah:
+docker pull tasyaapriliani/wine-quality-mlflow:latest
+docker run -p 5000:5000 tasyaapriliani/wine-quality-mlflow:latest
